@@ -4,7 +4,7 @@
 LevelingBiS = LevelingBiS or {}
 local LBIS = LevelingBiS
 
-LBIS.version = "0.10.0"
+LBIS.version = "0.11.0"
 LBIS.items = {}
 
 -- Índices de los campos de cada item (ver build_data.py)
@@ -18,9 +18,25 @@ function LBIS.AddItems(t)
 end
 
 local locale = GetLocale()
-LBIS.isEs = (locale == "esES" or locale == "esMX")
+LBIS.clientEs = (locale == "esES" or locale == "esMX")
+LBIS.isEs = LBIS.clientEs
 
--- Devuelve el texto en el idioma del cliente (es) o inglés.
+-- Idioma: "auto" sigue al cliente, "es" y "en" lo fuerzan. Hace falta forzarlo
+-- porque mucha gente juega con el cliente en inglés y prefiere leer en español,
+-- o al revés.
+function LBIS:ApplyLang()
+    local pick = (self.db and self.db.lang) or "auto"
+    if pick == "es" then
+        self.isEs = true
+    elseif pick == "en" then
+        self.isEs = false
+    else
+        self.isEs = self.clientEs
+    end
+    return self.isEs
+end
+
+-- Devuelve el texto en español o en inglés, según el idioma elegido.
 function LBIS.L(en, es)
     if LBIS.isEs and es and es ~= "" then return es end
     return en
@@ -71,6 +87,7 @@ LBIS.defaults = {
     showPins = true,         -- pines en el mapa del mundo
     useZoneFilter = true,    -- el filtro de zona aplica a la lista principal
     seenHelp = false,        -- el panel de ayuda se abre solo la primera vez
+    lang = "auto",           -- "auto" sigue al cliente, "es" o "en" lo fuerzan
 }
 
 local function copyDefaults(dst, src)
@@ -97,6 +114,7 @@ loader:SetScript("OnEvent", function(self, event, name)
     LevelingBiSDB = LevelingBiSDB or {}
     copyDefaults(LevelingBiSDB, LBIS.defaults)
     LBIS.db = LevelingBiSDB
+    LBIS:ApplyLang()          -- antes de que nada arme textos
     self:UnregisterEvent("ADDON_LOADED")
     if LBIS.OnLoaded then LBIS.OnLoaded() end
 end)

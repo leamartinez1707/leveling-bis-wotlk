@@ -221,7 +221,15 @@ local function makeDropdown(parent, width, label, builder)
     holder:SetWidth(width + 20); holder:SetHeight(42)
     local cap = fs(holder, "GameFontNormalSmall")
     cap:SetPoint("TOPLEFT", 20, 0)
-    cap:SetText(label)
+    -- label puede venir como texto ya traducido o como par {en, es}; el par deja
+    -- volver a escribirlo si se cambia el idioma sin recargar
+    if type(label) == "table" then
+        holder.pair = label
+        cap:SetText(L(label[1], label[2]))
+    else
+        cap:SetText(label)
+    end
+    holder.label = cap
     cap:SetTextColor(0.62, 0.66, 0.74)
     local dd = CreateFrame("Frame", "LevelingBiSDD" .. ddCount, holder, "UIDropDownMenuTemplate")
     dd:SetPoint("TOPLEFT", 0, -13)
@@ -406,8 +414,16 @@ function UI:Build()
     local closeB = flatButton(tb, 22, 18, "X")
     closeB:SetPoint("RIGHT", -4, 0)
     closeB:SetScript("OnClick", function() frame:Hide() end)
+    local langB = flatButton(tb, 40, 18, ({ auto = "AUTO", es = "ES", en = "EN" })[LBIS.db.lang] or "AUTO")
+    langB:SetPoint("RIGHT", closeB, "LEFT", -4, 0)
+    langB:SetScript("OnClick", function() UI:CycleLang() end)
+    tip(langB, L("Language", "Idioma"),
+        L("Switch between Spanish and English, or follow the game client.",
+          "Cambiar entre español e inglés, o seguir al cliente del juego."))
+    frame.btnLang = langB
+
     local hB = flatButton(tb, 22, 18, "?")
-    hB:SetPoint("RIGHT", closeB, "LEFT", -4, 0)
+    hB:SetPoint("RIGHT", langB, "LEFT", -4, 0)
     hB:SetScript("OnClick", function() UI:ToggleHelp() end)
     tip(hB, L("How to use it", "Cómo se usa"),
         L("What each column means, the filters, and every command.",
@@ -416,9 +432,11 @@ function UI:Build()
 
     local wB = flatButton(tb, 70, 18, L("Weights", "Pesos"))
     wB:SetPoint("RIGHT", hB, "LEFT", -4, 0)
+    frame.btnWeights = wB
     wB:SetScript("OnClick", function() UI:ToggleWeights() end)
     tip(wB, L("Stat weights", "Pesos de stats"))
     local lB = flatButton(tb, 76, 18, L("My list", "Mi lista"))
+    frame.btnList = lB
     lB:SetPoint("RIGHT", wB, "LEFT", -4, 0)
     lB:SetScript("OnClick", function() UI:ToggleWish() end)
     tip(lB, L("My list", "Mi lista"),
@@ -441,10 +459,11 @@ function UI:Build()
     local ctrl = panel(frame, C.panel, true)
     ctrl:SetPoint("TOPLEFT", 6, -31); ctrl:SetPoint("TOPRIGHT", -6, -31); ctrl:SetHeight(50)
 
-    frame.ddClass = makeDropdown(ctrl, 92, L("Class", "Clase"), function()
+    frame.ddClass = makeDropdown(ctrl, 92, {"Class", "Clase"}, function()
         local ctx = LBIS:GetContext()
-        for _, cls in ipairs({ "WARRIOR", "PALADIN" }) do
-            ddEntry(L(cls == "WARRIOR" and "Warrior" or "Paladin", cls == "WARRIOR" and "Guerrero" or "Paladín"),
+        for _, cls in ipairs(LBIS.CLASS_ORDER) do
+            local n = LBIS.CLASS_NAMES[cls]
+            ddEntry(L(n[1], n[2]),
                 ctx.class == cls, function()
                     LBIS.db.classOverride = (cls ~= ctx.realClass) and cls or nil
                     LBIS.db.spec = nil; LBIS.db.weaponMode = nil; LBIS.db.raceOverride = nil
@@ -454,7 +473,7 @@ function UI:Build()
     end)
     frame.ddClass:SetPoint("TOPLEFT", 6, -4)
 
-    frame.ddRace = makeDropdown(ctrl, 108, L("Race", "Raza"), function()
+    frame.ddRace = makeDropdown(ctrl, 108, {"Race", "Raza"}, function()
         local ctx = LBIS:GetContext()
         for _, side in ipairs({ "A", "H" }) do
             for _, rc in ipairs(LBIS.RACES_BY_SIDE[side]) do
@@ -470,7 +489,7 @@ function UI:Build()
     end)
     frame.ddRace:SetPoint("LEFT", frame.ddClass, "RIGHT", -6, 0)
 
-    frame.ddSpec = makeDropdown(ctrl, 108, L("Talent spec", "Spec"), function()
+    frame.ddSpec = makeDropdown(ctrl, 108, {"Talent spec", "Spec"}, function()
         local ctx = LBIS:GetContext()
         if ctx.class == ctx.realClass then
             ddEntry(L("Auto (talents)", "Auto (talentos)"), LBIS.db.specAuto, function()
@@ -487,7 +506,7 @@ function UI:Build()
     end)
     frame.ddSpec:SetPoint("LEFT", frame.ddRace, "RIGHT", -6, 0)
 
-    frame.ddLevel = makeDropdown(ctrl, 86, L("Level", "Nivel"), function()
+    frame.ddLevel = makeDropdown(ctrl, 86, {"Level", "Nivel"}, function()
         local ctx = LBIS:GetContext()
         local real = ctx.realLevel
         ddEntry(string.format(L("%d (you)", "%d (tú)"), real), LBIS.db.levelOverride == nil, function()
@@ -515,7 +534,7 @@ function UI:Build()
     tip(eb, L("Exact level", "Nivel exacto"), L("Type a level and press Enter.", "Escribí un nivel y pulsá Enter."))
     frame.levelBox = eb
 
-    frame.ddMode = makeDropdown(ctrl, 118, L("Weapons", "Armas"), function()
+    frame.ddMode = makeDropdown(ctrl, 118, {"Weapons", "Armas"}, function()
         local ctx = LBIS:GetContext()
         for _, m in ipairs(LBIS.modes[ctx.class]) do
             local n = LBIS.MODE_NAMES[m]
@@ -526,7 +545,7 @@ function UI:Build()
     end)
     frame.ddMode:SetPoint("LEFT", eb, "RIGHT", 6, 6)
 
-    frame.ddLook = makeDropdown(ctrl, 104, L("Look ahead", "Mirar adelante"), function()
+    frame.ddLook = makeDropdown(ctrl, 104, {"Look ahead", "Mirar adelante"}, function()
         for i = 0, 10 do
             ddEntry(i == 0 and L("Only my level", "Solo mi nivel") or ("+" .. i), LBIS.db.lookahead == i, function()
                 LBIS.db.lookahead = i; CloseDropDownMenus(); UI:Refresh()
@@ -964,6 +983,7 @@ local function helpBlocks()
     local cmds = {
         { "/lbis", "open / close", "abrir / cerrar" },
         { "/lbis ayuda", "this panel", "este panel" },
+        { "/lbis idioma <auto|es|en>", "language", "idioma" },
         { "/lbis nivel <N>", "simulate level N", "simular nivel N" },
         { "/lbis adelante <0-10>", "look-ahead levels", "niveles a mirar adelante" },
         { "/lbis spec <auto|clave>", "spec", "spec" },
@@ -999,6 +1019,10 @@ local function helpBlocks()
     for _, c in ipairs(cmds) do
         add("c", c[1] .. "  |cff8a8f99" .. c[2] .. "|r", c[1] .. "  |cff8a8f99" .. c[3] .. "|r")
     end
+
+    add("h", "Language", "Idioma")
+    add("p", "The button next to \"?\" cycles between AUTO, ES and EN. AUTO follows your game client. Item, quest and NPC names come from the server, so those appear in whatever language your server has them in, which is usually English even on a Spanish client.",
+           "El botón al lado de \"?\" rota entre AUTO, ES e EN. AUTO sigue a tu cliente del juego. Los nombres de items, misiones y NPCs los pone el servidor, así que esos salen en el idioma que los tenga tu servidor, que suele ser inglés aunque el cliente esté en español.")
 
     add("h", "Relics", "Reliquias")
     add("p", "Librams, idols, totems and sigils do their work through a spell, not through stats, so there is nothing to score. They are listed by quality and level, without an upgrade number, and they are left out of the \"Your gear\" percentage, because counting something it cannot judge would be lying to you.",
@@ -1120,6 +1144,60 @@ function UI:ToggleHelp()
             self:SetScript("OnUpdate", nil)
         end)
     end
+end
+
+---------------------------------------------------------------------------
+-- Idioma
+---------------------------------------------------------------------------
+local LANG_ORDER = { "auto", "es", "en" }
+local LANG_LABEL = { auto = "AUTO", es = "ES", en = "EN" }
+
+-- Los textos que se escriben una sola vez al armar la ventana hay que volver a
+-- escribirlos; el resto se rehace solo en Refresh().
+function UI:RelabelStatic()
+    if not frame then return end
+    local b = frame
+    local function set(btn, en, es)
+        if btn and btn.text then btn.text:SetText(L(en, es)) end
+    end
+    set(b.btnWeights, "Weights", "Pesos")
+    set(b.btnList, "My list", "Mi lista")
+    set(b.btnDetail, "Detail", "Detalle")
+    for _, dd in ipairs({ b.ddClass, b.ddRace, b.ddSpec, b.ddLevel, b.ddMode, b.ddLook }) do
+        if dd and dd.label and dd.pair then dd.label:SetText(L(dd.pair[1], dd.pair[2])) end
+    end
+    for _, sb in ipairs(b.srcButtons or {}) do
+        local n = LBIS.SRC_NAMES[sb.key]
+        if n and sb.text then sb.text:SetText(L(n[1], n[2])) end
+    end
+    if b.hpanel then
+        b.hpanel.blocks = nil          -- la ayuda se regenera en el otro idioma
+        if b.hpanel.head then
+            b.hpanel.head:SetText(L("How to use LevelingBiS", "Cómo se usa LevelingBiS"))
+        end
+        if b.hpanel:IsShown() then self:LayoutHelp() end
+    end
+end
+
+function UI:SetLang(v)
+    LBIS.db.lang = v
+    LBIS:ApplyLang()
+    if frame and frame.btnLang then
+        frame.btnLang.text:SetText(LANG_LABEL[v] or "AUTO")
+    end
+    self:RelabelStatic()
+    if frame and frame:IsShown() then self:Layout(); self:Refresh() end
+    if self.wishFrame then self:BuildWish(); self:RefreshWish() end
+    LBIS.Print(L("Language: ", "Idioma: ") .. (LANG_LABEL[v] or "AUTO") ..
+        L(" - if any text stays in the old language, /reload fixes it.",
+          " - si algún texto queda en el idioma anterior, con /reload se acomoda."))
+end
+
+function UI:CycleLang()
+    local cur = LBIS.db.lang or "auto"
+    local i = 1
+    for n, v in ipairs(LANG_ORDER) do if v == cur then i = n end end
+    self:SetLang(LANG_ORDER[(i % #LANG_ORDER) + 1])
 end
 
 -- Para /lbis ayuda: abre la ventana si estaba cerrada y muestra el panel.
@@ -1567,14 +1645,14 @@ function UI:Refresh()
     self.ctx = ctx
 
     if not ctx.supported then
-        frame.slotTitle:SetText(L("Warrior and Paladin only", "Solo Guerrero y Paladín"))
+        frame.slotTitle:SetText(L("This class is not supported", "Esta clase no está soportada"))
         for _, r in ipairs(frame.rows) do r:Hide() end
         for _, b in ipairs(frame.slotRows) do b:Hide() end
         return
     end
 
-    UIDropDownMenu_SetText(frame.ddClass.dd,
-        L(ctx.class == "WARRIOR" and "Warrior" or "Paladin", ctx.class == "WARRIOR" and "Guerrero" or "Paladín"))
+    local cn = LBIS.CLASS_NAMES[ctx.class]
+    UIDropDownMenu_SetText(frame.ddClass.dd, cn and L(cn[1], cn[2]) or ctx.class)
     local rn = LBIS.RACE_NAMES[ctx.race]
     UIDropDownMenu_SetText(frame.ddRace.dd, rn and L(rn[1], rn[2]) or ctx.race)
     UIDropDownMenu_SetText(frame.ddSpec.dd,
@@ -2243,6 +2321,13 @@ SlashCmdList["LEVELINGBIS"] = function(msg)
     elseif cmd == "vendedor" or cmd == "vendor" then
         db.useVendor = not db.useVendor; UI:Refresh()
         LBIS.Print(L("Vendors: ", "Vendedores: ") .. boolWord(db.useVendor))
+    elseif cmd == "idioma" or cmd == "lang" or cmd == "language" then
+        local v = rest and rest:lower()
+        if v == "es" or v == "en" or v == "auto" then
+            UI:SetLang(v)
+        else
+            LBIS.Print(L("Use: /lbis idioma auto | es | en", "Usá: /lbis idioma auto | es | en"))
+        end
     elseif cmd == "cofres" or cmd == "chests" then
         db.useChests = not db.useChests; UI:Refresh()
         LBIS.Print(L("Chests: ", "Cofres: ") .. boolWord(db.useChests))

@@ -89,6 +89,22 @@ LBIS.RACES_BY_SIDE = {
     A = { "Human", "Dwarf", "NightElf", "Gnome", "Draenei" },
     H = { "Orc", "Scourge", "Tauren", "Troll", "BloodElf" },
 }
+LBIS.CLASS_NAMES = {
+    WARRIOR = { "Warrior", "Guerrero" },
+    PALADIN = { "Paladin", "Paladín" },
+    HUNTER = { "Hunter", "Cazador" },
+    ROGUE = { "Rogue", "Pícaro" },
+    PRIEST = { "Priest", "Sacerdote" },
+    DEATHKNIGHT = { "Death Knight", "Caballero de la Muerte" },
+    SHAMAN = { "Shaman", "Chamán" },
+    MAGE = { "Mage", "Mago" },
+    WARLOCK = { "Warlock", "Brujo" },
+    DRUID = { "Druid", "Druida" },
+}
+-- en el orden en que los muestra el juego
+LBIS.CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST",
+                     "DEATHKNIGHT", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+
 -- Razas que pueden ser de cada clase en 3.3.5a. Varias combinaciones que hoy
 -- existen llegaron recién en Cataclismo y acá no van: humano cazador, gnomo
 -- sacerdote, orco sacerdote, tauren pícaro, enano chamán, trol brujo.

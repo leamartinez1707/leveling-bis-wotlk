@@ -1343,3 +1343,97 @@ for cls, race in CLASES:
         tiene and "si" or "NO <-- MAL")
     end''')()
     print(f"  {cls:12s} {r}")
+
+# ===========================================================================
+print("\n===== 0.11.0: eleccion de idioma =====")
+
+reset_db()
+setctx("WARRIOR", "Orc", 40)
+lua.execute("LevelingBiS.UI:Toggle()")   # asegurar ventana armada
+print(lua.eval('''function()
+  local LBIS, UI, out = LevelingBiS, LevelingBiS.UI, {}
+  local f = LevelingBiSFrame
+  if not f:IsShown() then UI:Toggle() end
+  out[#out+1] = "boton de idioma: " .. (f.btnLang and ("existe, dice " .. f.btnLang.text:GetText()) or "NO EXISTE <-- MAL")
+  -- forzar los tres valores y ver que el texto cambie de idioma
+  for _, v in ipairs({"es", "en", "auto"}) do
+    UI:SetLang(v)
+    local etiqueta = f.btnLang.text:GetText()
+    local pesos = f.btnWeights and f.btnWeights.text:GetText() or "?"
+    local clase = f.ddClass and f.ddClass.label and f.ddClass.label:GetText() or "?"
+    local fuente = f.srcButtons and f.srcButtons[1] and f.srcButtons[1].text:GetText() or "?"
+    out[#out+1] = string.format("  lang=%-4s boton=%-4s | Pesos=%-8s | ddClase=%-6s | 1a fuente=%s",
+      v, etiqueta, pesos, clase, fuente)
+  end
+  return table.concat(out, "\\n")
+end''')())
+
+# el ciclo del boton recorre los tres y vuelve
+print(lua.eval('''function()
+  local LBIS, UI = LevelingBiS, LevelingBiS.UI
+  UI:SetLang("auto")
+  local vistos = {}
+  for i = 1, 4 do
+    vistos[#vistos+1] = LBIS.db.lang
+    UI:CycleLang()
+  end
+  return "ciclo del boton: " .. table.concat(vistos, " -> ") ..
+    (vistos[1] == vistos[4] and " (vuelve al inicio)" or " <-- MAL: no vuelve")
+end''')())
+
+# el desplegable de clase lista las 10 y con el nombre correcto
+print(lua.eval('''function()
+  local LBIS, UI = LevelingBiS, LevelingBiS.UI
+  UI:SetLang("es")
+  local n = 0
+  local faltan = {}
+  for _, cls in ipairs(LBIS.CLASS_ORDER) do
+    local nm = LBIS.CLASS_NAMES[cls]
+    if not nm or not nm[1] or not nm[2] then faltan[#faltan+1] = cls else n = n + 1 end
+  end
+  local muestra = {}
+  for i = 1, 4 do
+    local nm = LBIS.CLASS_NAMES[LBIS.CLASS_ORDER[i]]
+    muestra[#muestra+1] = nm[2]
+  end
+  return string.format("clases con nombre en los dos idiomas: %d de %d%s | ejemplo: %s",
+    n, #LBIS.CLASS_ORDER, #faltan > 0 and (" FALTAN " .. table.concat(faltan, ",")) or "",
+    table.concat(muestra, ", "))
+end''')())
+
+# el nombre de la clase en la ventana sigue al contexto, no esta cableado
+for cls, race in [("DRUID", "Tauren"), ("WARLOCK", "Scourge"), ("DEATHKNIGHT", "Orc")]:
+    reset_db()
+    setctx(cls, race, 70)
+    lua.execute('LevelingBiS.UI:SetLang("es")')
+    r = lua.eval('''function()
+      local LBIS, UI = LevelingBiS, LevelingBiS.UI
+      UI:Refresh()
+      local f = LevelingBiSFrame
+      local txt = f.ddClass and f.ddClass.dd and f.ddClass.dd.__text or "?"
+      local ctx = LBIS:GetContext()
+      local esp = LBIS.CLASS_NAMES[ctx.class][2]
+      return string.format("%s -> desplegable dice '%s'%s", ctx.class, tostring(txt),
+        tostring(txt) == esp and "" or ("  <-- MAL, espero '" .. esp .. "'"))
+    end''')()
+    print("  " + r)
+
+# el panel de ayuda se regenera en el otro idioma
+print(lua.eval('''function()
+  local UI, LBIS = LevelingBiS.UI, LevelingBiS
+  UI:SetLang("es")
+  UI:BuildHelpPanel()
+  local p = LevelingBiSFrame.hpanel
+  p:Hide(); UI:ToggleHelp()
+  local es = p.lines[1]:GetText()
+  UI:SetLang("en")
+  UI:LayoutHelp()
+  local en = p.lines[1]:GetText()
+  UI:ToggleHelp(); UI:SetLang("auto")
+  return "ayuda en es: " .. es:sub(1, 34) .. "...\\nayuda en en: " .. en:sub(1, 34) .. "..." ..
+    (es ~= en and "\\n  cambia de idioma: OK" or "\\n  <-- MAL: no cambio")
+end''')())
+
+for c in ["idioma es", "idioma en", "idioma auto", "idioma berenjena"]:
+    lua.execute(f'SlashCmdList["LEVELINGBIS"]("{c}")')
+print("comandos de idioma: OK")
