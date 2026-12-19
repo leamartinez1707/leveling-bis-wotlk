@@ -1,0 +1,123 @@
+LevelingBiS - WotLK 3.3.5a   (version 0.8.2) - prototipo para WoW 3.3.5a (Guerrero y Paladín)
+
+INSTALAR
+  Copiá la carpeta "LevelingBiS" en:  World of Warcraft\Interface\AddOns\
+  Reiniciá el juego (o /reload) y activá el addon en la pantalla de personajes.
+  Abrilo con /lbis o con el botón del minimapa.
+
+LA VENTANA
+  Se agranda arrastrando la esquina de abajo a la derecha: cuantas más filas entran,
+  más items se ven, y las columnas se ensanchan solas. El tamaño queda guardado.
+  También /lbis tamano 1200 800, o /lbis escala 0.9 para achicar todo.
+
+  Arriba:    Clase, Raza, Spec, Nivel, Armas y "Mirar adelante" (+0 a +10).
+             Al lado del nivel hay una casilla para escribir uno exacto y pulsar Enter.
+  Filtros:   Misiones / Mazmorras / Mundo-BoE / Vendedor se encienden y apagan.
+             "Armadura": por defecto "Mejor" = placas desde nivel 40, malla antes
+               (guerrero y paladín no pueden usar placas antes del 40). También
+               "Toda" o "Solo placas". Capas, escudos, joyas y armas nunca se filtran.
+             "Zona": filtra todo a una sola zona. Tenés "Donde estoy ahora", que la
+               detecta sola, o elegís una del menú agrupado por continente. Sirve para
+               responder "estoy en Zul'Drak, ¿qué saco acá?". Los drops del mundo
+               genéricos no tienen zona, así que se ocultan al filtrar.
+             "Calidad": Verde+ / Azul+ / Épico.
+             "Ocultar hechas": las misiones que ya hiciste no se pueden repetir, así
+               que su recompensa se oculta. Apagado, aparecen marcadas [ya hecha].
+             "Solo mejoras", "Drop >= X%", "Top N" y "Comparar solo".
+             Si la ventana es angosta, la barra de filtros baja de línea sola.
+  Tu equipo: arriba de los slots hay una barra con qué tan bien equipado estás,
+             comparando lo que llevás contra lo mejor que podrías tener a tu nivel.
+  Izquierda: cada slot con el icono de lo equipado y el mejor item encontrado.
+  Derecha:   una sección por fuente con "mejores N de X usables". Clic en el título
+             la pliega. [25] = nivel que pide.  [BoE] = se puede comprar o vender.
+  Abajo:     clic en una fila y el panel de detalle muestra todo, en dos columnas.
+             Volver a hacer clic en la misma fila la deselecciona y saca su marca
+             dorada del mapa.
+             Izquierda: la misión con su nivel mínimo y su nivel, el objetivo, la
+             CADENA de misiones previas (en verde las que ya hiciste, en naranja las
+             que faltan) y quién te la da y la recibe, con "Ver en el mapa".
+             Derecha: las stats del item y cuánto mejora lo que llevás puesto.
+
+MI LISTA (favoritos)
+  A la derecha de cada fila hay un cuadrito: hacé clic y ese item queda en tu lista.
+  Es UN item por slot, así que marcar otro del mismo slot reemplaza al anterior.
+  La lista se guarda por personaje.
+
+  Aparece en un panel flotante aparte, que arrastrás a donde quieras y queda en
+  pantalla aunque cierres la ventana principal. Cada fila muestra el slot, el item,
+  el nivel que pide y de dónde sale.
+   - Botón "_": minimizar, deja solo el cartel.
+   - Clic izquierdo: abre el mapa en la zona de la misión (o en el continente), con
+     el pin puesto donde está el NPC.
+   - Clic derecho: lo saca de la lista.
+   - Botón "-" del panel: modo compacto, una sola línea por item.
+   - Cuando ya lo tenés puesto, la fila se apaga y dice "listo".
+  Se muestra u oculta con el botón "Mi lista" del título o con /lbis lista.
+
+MARCAS EN BOLSAS, MISIONES Y VENDEDOR (estilo Pawn)
+  Sobre el icono de cada item aparece cuánto mejora lo que llevás puesto (+18% en
+  verde). Si es para más adelante, muestra en gris el nivel que pide. Funciona en
+  las bolsas, en las recompensas de misión, en el vendedor y en el botín.
+  Se apaga con /lbis marcas.
+
+  Cuando una misión te deja elegir, el addon compara por PUNTOS ganados y no por
+  porcentaje, porque cada recompensa se mide contra una pieza distinta y los
+  porcentajes no son comparables entre sí. Si dos quedan parejas, te lo dice.
+  Y si la que gana es de un tipo de armadura por debajo del tuyo, te avisa cuánta
+  armadura perdés en vez de esconderte la opción.
+
+PINES EN EL MAPA
+  Al abrir el mapa del mundo aparecen pines sobre los NPCs:
+   - dorado: el item que tenés seleccionado en la ventana
+   - azul: todo lo que tengas en tu lista
+  Pasando el mouse por encima te dice de quién es y qué te da. Clic izquierdo en un
+  pin dorado lo saca; clic derecho en uno azul quita ese item de tu lista. Hay 1.730 NPCs con
+  posición exacta: los que dan y reciben misiones, los vendedores y los mobs con
+  nombre. Los jefes de mazmorra no tienen pin porque están dentro de instancias.
+  Se apagan con /lbis pines.
+
+COMPARAR SIN APRETAR SHIFT
+  WoW solo muestra el tooltip de comparación si mantenés Shift antes de pasar el mouse.
+  El botón "Comparar solo" (activado por defecto) lo muestra siempre dentro del addon.
+  Además, el tooltip de cualquier item del juego trae una línea con cuánto mejora
+  respecto a lo que llevás puesto.
+
+COMANDOS
+  /lbis                 abre/cierra           /lbis nivel 30     simula el nivel 30
+  /lbis adelante 5      mirar +5 niveles      /lbis spec ret     cambia la spec
+  /lbis modo 2h|1h|dw   tipo de armas         /lbis prob 5       prob. mínima de drop
+  /lbis misiones | mazmorras | mundo | vendedor    activa/desactiva cada fuente
+  /lbis mejoras         solo mejoras          /lbis comparar     comparación automática
+  /lbis detalle         panel de detalle      /lbis tamano 1200 800   tamaño exacto
+  /lbis lista           muestra/oculta mi lista    /lbis limpiarlista   la vacía
+  /lbis armadura toda|mejor|placas    /lbis calidad 2|3|4    /lbis hechas
+  /lbis zona todas|aca  filtrar por zona      /lbis pines        pines en el mapa
+  /lbis marcas          marcas en bolsas y misiones
+  /lbis escala 0.9      escala                /lbis minimapa     botón del minimapa
+  /lbis peso str 1.2    peso de una stat      /lbis ayuda        todos los comandos
+
+DE DÓNDE SALEN LOS DATOS
+  De la base de datos de AzerothCore 3.3.5a (8.023 items usables por guerrero o paladín):
+   - recompensas de misiones, con nivel mínimo, objetivo, quién la da y quién la recibe,
+     filtradas por raza, bando y clase
+   - drops de mazmorras de 5 jugadores, con su probabilidad real
+   - drops del mundo y items BoE, con el rango de nivel de los mobs que los sueltan
+   - vendedores que cobran con oro, filtrados por bando
+
+LIMITACIONES
+  - Los datos son de AzerothCore estándar, no de la base exacta de UltimoWow.
+  - Las cajas de zona del juego son rectángulos y las zonas reales no lo son, así
+    que en los bordes un NPC cae dentro de dos zonas. Se resuelve con el zoneId del
+    servidor, con la zona de las misiones que da el NPC, y si no, eligiendo la zona
+    donde el punto queda más lejos del borde. Acierta el 97,5% de las veces.
+  - Las posiciones de los pines salen de WorldMapArea.dbc, extraído del cliente.
+    Los NPCs dentro de mazmorras y bandas no tienen pin.
+  - Todavía sin crafteo, bandas ni PvP.
+  - Los items con stats aleatorios ("de la X") se evalúan con sus stats base.
+  - Los pesos de stats son una aproximación para subir de nivel. Si no coincidís
+    con el orden, cambialos: el botón "Pesos" muestra cuánto vale cada stat para
+    tu spec y se editan ahí mismo.
+  - Ocultar las misiones hechas depende de que el servidor informe cuáles
+    completaste. Si no lo hace, no se oculta nada y la cadena te avisa.
+  - Titan's Grip, procs y bonus de set no se evalúan.
+  - Probado con un simulador de la API (Lua 5.1), no dentro del cliente real.

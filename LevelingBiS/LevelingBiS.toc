@@ -1,0 +1,29 @@
+## Interface: 30300
+## Title: LevelingBiS - WotLK 3.3.5a
+## Title-esES: LevelingBiS - Mejor equipo para tu nivel (WotLK 3.3.5a)
+## Title-esMX: LevelingBiS - Mejor equipo para tu nivel (WotLK 3.3.5a)
+## Notes: Best gear you can actually get at your CURRENT level: quests, dungeon bosses, world/BoE drops, chests, professions and vendors. All 10 classes.
+## Notes-esES: El mejor equipo que podés conseguir A TU NIVEL: misiones, jefes de mazmorra, drops del mundo/BoE, cofres, profesiones y vendedores. Las 10 clases.
+## Author: Prototipo
+## Version: 0.10.0
+## SavedVariables: LevelingBiSDB
+
+Core.lua
+Weights.lua
+Data_Meta.lua
+Data_Quests.lua
+Data_Items_01.lua
+Data_Items_02.lua
+Data_Items_03.lua
+Data_Items_04.lua
+Data_Items_05.lua
+Data_Items_06.lua
+Data_Items_07.lua
+Data_Items_08.lua
+Data_Items_09.lua
+Data_Items_10.lua
+Data_Items_11.lua
+Data_Items_12.lua
+Engine.lua
+UI.lua
+Overlay.lua

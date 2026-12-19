@@ -1,0 +1,7 @@
+# Derivados: se regeneran con tools/ (ver README)
+ac-data/
+*.sqlite
+ui_dump.json
+preview.html
+preview.png
+__pycache__/
